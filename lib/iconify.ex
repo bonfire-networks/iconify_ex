@@ -150,7 +150,6 @@ defmodule Iconify do
   def manual(icon, opts \\ nil) do
     # FIXME: won't work if assigns are not tracked LiveView assigns
     assigns = assign(opts[:assigns] || %{__changed__: nil}, :icon, icon)
-    mode = opts[:mode]
 
     case prepare(assigns, opts[:mode]) do
       {_, fun, assigns} when is_function(fun) ->
@@ -321,8 +320,8 @@ defmodule Iconify do
   defp prepare_svg_for_set(family_name, icon_name, opts) do
     json_path = json_path(family_name)
 
-    svg = svg_for_sprite(json_path, icon_name, opts)
-    # 
+    svg_for_sprite(json_path, icon_name, opts)
+    #
   end
 
   defp do_prepare_set_icon_img(family_name, icon_name, opts \\ []) do
@@ -807,7 +806,7 @@ defmodule Iconify do
   end
 
   defp svg_for_sprite(json_path, icon_name, opts) do
-    {svg, w, h} = get_svg(json_path, icon_name, opts)
+    {_svg, w, h} = get_svg(json_path, icon_name, opts)
 
     "<svg id=\"#{icon_name}\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 #{w} #{h}\" fill=\"currentColor\" aria-hidden=\"true\">#{svg_as_is(json_path, icon_name, opts)}</svg>"
   end
@@ -989,7 +988,7 @@ defmodule Iconify do
     append_css(css_path, file, Enum.join(css, "\n"), existing_contents)
   end
 
-  defp append_css(css_path, file, css, existing_contents) when is_binary(css) do
+  defp append_css(_css_path, file, css, _existing_contents) when is_binary(css) do
     css = "#{css}\n"
 
     # file = if Process.alive?(file) do
@@ -1073,7 +1072,7 @@ defmodule Iconify do
 
   defp read_file(path, file, extra \\ nil)
 
-  defp read_file(path, file, :force) do
+  defp read_file(path, _file, :force) do
     with {:ok, contents} <- File.read(path) do
       contents
     else
@@ -1378,8 +1377,8 @@ defmodule Iconify do
 
   def list_entire_icon_family(family_name) do
     case list_icon_family(family_name) do
-      {:ok, json, icons} when is_map(icons) and icons != %{} ->
-        for {icon_name, icon_json} <- icons do
+      {:ok, _json, icons} when is_map(icons) and icons != %{} ->
+        for {icon_name, _icon_json} <- icons do
           icon_name
         end
     end
@@ -1432,15 +1431,14 @@ defmodule Iconify do
     css_path = css_path()
 
     with {:ok, file} <- open_css_file(css_path) do
-      text =
-        read_file(css_path, file, :force)
-        |> String.split("\n")
-        |> Enum.map(fn line ->
-          line
-          |> String.split("\"")
-          |> Enum.at(1)
-        end)
-        |> group_for_listing()
+      read_file(css_path, file, :force)
+      |> String.split("\n")
+      |> Enum.map(fn line ->
+        line
+        |> String.split("\"")
+        |> Enum.at(1)
+      end)
+      |> group_for_listing()
     end
   end
 
@@ -1512,18 +1510,17 @@ defmodule Iconify do
   def generate_sets_from_components() do
     icons = icon_from_components()
 
-    css =
-      Enum.map(icons, fn {family, icon, mod} ->
-        svg =
-          mod.render([])
-          |> Map.get(:static, [])
-          |> Enum.join("")
-          |> String.replace("data-icon=", "id=")
-          |> String.replace("aria-hidden=\"true\"", "")
-          |> String.replace("class=\"\"", "")
+    Enum.map(icons, fn {family, icon, mod} ->
+      svg =
+        mod.render([])
+        |> Map.get(:static, [])
+        |> Enum.join("")
+        |> String.replace("data-icon=", "id=")
+        |> String.replace("aria-hidden=\"true\"", "")
+        |> String.replace("class=\"\"", "")
 
-        do_prepare_set_icon_img(family, icon, svg: svg)
-      end)
+      do_prepare_set_icon_img(family, icon, svg: svg)
+    end)
   end
 
   @doc """

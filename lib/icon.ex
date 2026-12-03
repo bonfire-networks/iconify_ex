@@ -180,8 +180,8 @@ if Code.ensure_loaded?(Surface) do
       icon
     end
 
-    defp prepare_icon_name(assigns) do
-      e = "iconify: icon name not found in assigns"
+    defp prepare_icon_name(_assigns) do
+      # e = "iconify: icon name not found in assigns"
       # IO.inspect(assigns, label: e)
       # raise e
       ""
