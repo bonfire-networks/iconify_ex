@@ -63,5 +63,32 @@ defmodule Iconify.HeroiconsV2Test do
       # v1 name gets translated to v2
       assert assigns.icon_name == "heroicons:camera"
     end
+
+    test "renamed v1 icons resolve to v2 names" do
+      renamed = [
+        {"collection", "rectangle-stack"},
+        {"adjustments", "adjustments-vertical"},
+        {"annotation", "chat-bubble-bottom-center-text"},
+        {"archive", "archive-box"},
+        {"arrow-narrow-right", "arrow-long-right"},
+        {"emoji-happy", "face-smile"},
+        {"external-link", "arrow-top-right-on-square"},
+        {"exclamation", "exclamation-triangle"},
+        {"dots-horizontal", "ellipsis-horizontal"},
+        {"search", "magnifying-glass"}
+      ]
+
+      for {v1, v2} <- renamed do
+        {:css, _fun, outline} =
+          Iconify.prepare(%{icon: "heroicons-outline:#{v1}", __changed__: nil}, :css)
+
+        assert outline.icon_name == "heroicons:#{v2}"
+
+        {:css, _fun, solid} =
+          Iconify.prepare(%{icon: "heroicons-solid:#{v1}", __changed__: nil}, :css)
+
+        assert solid.icon_name == "heroicons:#{v2}-solid"
+      end
+    end
   end
 end

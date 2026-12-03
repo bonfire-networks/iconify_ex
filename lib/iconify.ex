@@ -1148,17 +1148,38 @@ defmodule Iconify do
     case family_name do
       "heroicons-solid" ->
         # v1 solid → v2 24px solid
-        {"heroicons", "#{icon_name}-solid"}
+        {"heroicons", "#{heroicons_v2_name(icon_name)}-solid"}
 
       "heroicons-outline" ->
         # v1 outline → v2 24px outline (default)
-        {"heroicons", icon_name}
+        {"heroicons", heroicons_v2_name(icon_name)}
 
       _ ->
         # Not a v1 heroicons family, pass through
         {family_name, icon_name}
     end
   end
+
+  # Heroicons v1 icons that v2 renamed
+  @heroicons_v1_renamed %{
+    "collection" => "rectangle-stack",
+    "adjustments" => "adjustments-vertical",
+    "annotation" => "chat-bubble-bottom-center-text",
+    "archive" => "archive-box",
+    "arrow-narrow-right" => "arrow-long-right",
+    "emoji-happy" => "face-smile",
+    "external-link" => "arrow-top-right-on-square",
+    "exclamation" => "exclamation-triangle",
+    "dots-horizontal" => "ellipsis-horizontal",
+    "search" => "magnifying-glass",
+    "duplicate" => "square-2-stack",
+    "selector" => "chevron-up-down",
+    "support" => "lifebuoy",
+    "view-grid" => "squares-2x2",
+    "x" => "x-mark"
+  }
+
+  defp heroicons_v2_name(icon_name), do: Map.get(@heroicons_v1_renamed, icon_name, icon_name)
 
   defp json_path(family_name),
     do: "#{@cwd}/assets/node_modules/@iconify/json/json/#{family_name}.json"
