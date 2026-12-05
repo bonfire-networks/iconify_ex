@@ -191,6 +191,8 @@ if Code.ensure_loaded?(Surface) do
       class
     end
 
+    def class_to_string(nil), do: ""
+
     def class_to_string(%{original: class}) do
       class
       # |> class_to_string()

@@ -324,7 +324,7 @@ defmodule Iconify do
     #
   end
 
-  defp do_prepare_set_icon_img(family_name, icon_name, opts \\ []) do
+  defp do_prepare_set_icon_img(family_name, icon_name, opts) do
     path = "#{static_path()}"
     src = "#{path}/#{family_name}.svg"
 
@@ -396,7 +396,7 @@ defmodule Iconify do
     end
   end
 
-  defp prepare_icon_img(icon, opts \\ []) do
+  defp prepare_icon_img(icon, opts) do
     with img when is_binary(img) <- maybe_prepare_icon_img(icon, opts) do
       img
     else
@@ -444,7 +444,7 @@ defmodule Iconify do
     end
   end
 
-  defp prepare_icon_component(icon \\ fallback_icon(), opts \\ [])
+  # defp prepare_icon_component(icon, opts)
 
   defp prepare_icon_component(icon, opts) when is_binary(icon) do
     with [family_name, icon_name] <- family_and_icon(icon) do
@@ -510,35 +510,34 @@ defmodule Iconify do
     module_atom
   end
 
-  @docp """
-  Creates a component for a given SVG code.
-
-  ## Examples
-
-      iex> Iconify.create_component_for_svg("heroicons", "user-solid", "<svg>...</svg>")
-      Iconify.Heroicons.UserSolid
-  """
-  defp create_component_for_svg(family_name, icon_name, svg_code) do
-    icon_name = String.trim_trailing(icon_name, "-icon")
-    component_path = "#{path()}/#{family_name}"
-    component_filepath = "#{component_path}/#{icon_name}.ex"
-    module_name = module_name(family_name, icon_name)
-
-    module_atom =
-      "Elixir.#{module_name}"
-      |> String.to_atom()
-
-    # |> IO.inspect(label: "module_atom")
-
-    component_content = build_component(module_name, full_svg_for_component(svg_code, icon_name))
-
-    File.mkdir_p(component_path)
-    File.write!(component_filepath, component_content)
-
-    Code.compile_file(component_filepath)
-
-    module_atom
-  end
+  # TODO: unused, nothing creates a component from raw SVG code any more
+  # # Creates a component for a given SVG code.
+  # #
+  # # ## Examples
+  # #
+  # #     iex> Iconify.create_component_for_svg("heroicons", "user-solid", "<svg>...</svg>")
+  # #     Iconify.Heroicons.UserSolid
+  # defp create_component_for_svg(family_name, icon_name, svg_code) do
+  #   icon_name = String.trim_trailing(icon_name, "-icon")
+  #   component_path = "#{path()}/#{family_name}"
+  #   component_filepath = "#{component_path}/#{icon_name}.ex"
+  #   module_name = module_name(family_name, icon_name)
+  #
+  #   module_atom =
+  #     "Elixir.#{module_name}"
+  #     |> String.to_atom()
+  #
+  #   # |> IO.inspect(label: "module_atom")
+  #
+  #   component_content = build_component(module_name, full_svg_for_component(svg_code, icon_name))
+  #
+  #   File.mkdir_p(component_path)
+  #   File.write!(component_filepath, component_content)
+  #
+  #   Code.compile_file(component_filepath)
+  #
+  #   module_atom
+  # end
 
   defp prepare_icon_data(icon, opts) do
     with [family_name, icon_name] <- family_and_icon(icon) do
@@ -571,7 +570,7 @@ defmodule Iconify do
     end
   end
 
-  defp prepare_icon_css(icon, opts \\ []) do
+  defp prepare_icon_css(icon, opts) do
     with [family_name, icon_name] <- family_and_icon(icon) do
       # Translate v1 to v2 for backwards compatibility
       {family_name, icon_name} = translate_heroicons_v1_to_v2(family_name, icon_name)
@@ -784,7 +783,7 @@ defmodule Iconify do
     "#{icons_dir || static_path()}/icons.css"
   end
 
-  defp open_css_file(css_path \\ css_path()) do
+  defp open_css_file(css_path) do
     file_open(css_path || css_path(), [:read, :append, :utf8])
   end
 
@@ -794,12 +793,13 @@ defmodule Iconify do
     svg_wrap(svg, w, h)
   end
 
-  defp svg_clean(json_path, icon_name, opts) do
-    {svg, w, h} = get_svg(json_path, icon_name, opts)
-
-    clean_svg(svg, icon_name)
-    |> svg_wrap(w, h)
-  end
+  # TODO: unused
+  # defp svg_clean(json_path, icon_name, opts) do
+  #   {svg, w, h} = get_svg(json_path, icon_name, opts)
+  #
+  #   clean_svg(svg, icon_name)
+  #   |> svg_wrap(w, h)
+  # end
 
   defp svg_wrap(svg, w, h) do
     "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 #{w} #{h}\">#{svg}</svg>"
@@ -817,13 +817,14 @@ defmodule Iconify do
     "<svg data-icon=\"#{icon_name}\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" class={@class} viewBox=\"0 0 #{w} #{h}\" aria-hidden=\"true\">#{clean_svg(svg, icon_name)}</svg>"
   end
 
-  defp full_svg_for_component(svg_code, icon_name) do
-    String.replace(
-      clean_svg(svg_code, icon_name),
-      "<svg",
-      "<svg data-icon=\"#{icon_name}\" class={@class}"
-    )
-  end
+  # TODO: unused, only `create_component_for_svg/3` (commented out above) called it
+  # defp full_svg_for_component(svg_code, icon_name) do
+  #   String.replace(
+  #     clean_svg(svg_code, icon_name),
+  #     "<svg",
+  #     "<svg data-icon=\"#{icon_name}\" class={@class}"
+  #   )
+  # end
 
   defp custom_svg_component(assigns) do
     ~H"""
@@ -1153,9 +1154,24 @@ defmodule Iconify do
         # v1 outline → v2 24px outline (default)
         {"heroicons", heroicons_v2_name(icon_name)}
 
+      "heroicons" ->
+        # v1 name under the plain family (e.g. from `<#Icon solid="X">`): rename the base and keep the v2 size/style suffix. v2 names pass through, since no renamed v1 name is a v2 name.
+        {base, suffix} = split_heroicons_suffix(icon_name)
+        {"heroicons", "#{heroicons_v2_name(base)}#{suffix}"}
+
       _ ->
         # Not a v1 heroicons family, pass through
         {family_name, icon_name}
+    end
+  end
+
+  # longest suffix first
+  @heroicons_suffixes ["-20-solid", "-16-solid", "-solid"]
+
+  defp split_heroicons_suffix(icon_name) do
+    case Enum.find(@heroicons_suffixes, &String.ends_with?(icon_name, &1)) do
+      nil -> {icon_name, ""}
+      suffix -> {String.replace_suffix(icon_name, suffix, ""), suffix}
     end
   end
 
@@ -1175,7 +1191,16 @@ defmodule Iconify do
     "selector" => "chevron-up-down",
     "support" => "lifebuoy",
     "view-grid" => "squares-2x2",
-    "x" => "x-mark"
+    "x" => "x-mark",
+    "location-marker" => "map-pin",
+    "globe" => "globe-alt",
+    "dots-vertical" => "ellipsis-vertical",
+    "chat-alt-2" => "chat-bubble-left-right",
+    "menu-alt-2" => "bars-3-bottom-left",
+    "view-boards" => "view-columns",
+    "user-add" => "user-plus",
+    "speakerphone" => "megaphone",
+    "badge-check" => "check-badge"
   }
 
   defp heroicons_v2_name(icon_name), do: Map.get(@heroicons_v1_renamed, icon_name, icon_name)
